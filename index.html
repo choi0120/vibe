@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에형욱 - 반려견 음성 상태 진단</title>
+    <style>
+        :root {
+            --primary-color: #2563EB;
+            --primary-hover: #1D4ED8;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-main: #0F172A;
+            --text-sub: #64748B;
+            --border-color: #E2E8F0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        header h1 {
+            color: var(--text-main);
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .section-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .breed-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .breed-option input[type="radio"] {
+            display: none;
+        }
+
+        .breed-card {
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #FAFAFA;
+        }
+
+        .breed-card .title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: block;
+        }
+
+        .breed-card .desc {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .breed-option input[type="radio"]:checked + .breed-card {
+            border-color: var(--primary-color);
+            background-color: #EFF6FF;
+        }
+
+        .breed-option input[type="radio"]:checked + .breed-card .title {
+            color: var(--primary-color);
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 32px 20px;
+            border: 2px dashed #CBD5E1;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            background-color: #F8FAFC;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .upload-section:hover {
+            border-color: var(--primary-color);
+            background-color: #EFF6FF;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .status-msg {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-sub);
+            word-break: break-all;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+            border: 2px solid #BFDBFE;
+            border-radius: 18px;
+            padding: 24px;
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-subtitle {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .result-main-emotion {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 id="app-title">에형욱</h1>
+        <p>반려견 울음소리 기반 맞춤형 음성 진단 서비스</p>
+    </header>
+
+    <span class="section-label">반려견 체형 구분</span>
+    <div class="breed-options">
+        <label class="breed-option">
+            <input type="radio" name="breed_type" value="small" checked>
+            <div class="breed-card">
+                <span class="title">소형견</span>
+                <span class="desc">고주파 강조 필터링</span>
+            </div>
+        </label>
+        <label class="breed-option">
+            <input type="radio" name="breed_type" value="large">
+            <div class="breed-card">
+                <span class="title">대형견</span>
+                <span class="desc">저주파 공명 필터링</span>
+            </div>
+        </label>
+    </div>
+
+    <span class="section-label">음성 파일 분석</span>
+    <div class="upload-section" onclick="document.getElementById('audio-file').click()">
+        <div class="upload-icon">🎙️</div>
+        <input type="file" id="audio-file" class="file-input" accept="audio/*" onchange="handleFileSelect(event)">
+        <div style="font-size: 14px; font-weight: 600;">클릭하여 오디오 파일 선택</div>
+        <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">.wav, .mp3 지원</div>
+        <p class="status-msg" id="status-text">분석할 반려견 울음소리를 등록해 주세요.</p>
+    </div>
+
+    <div class="result-card" id="result-card">
+        <div class="result-subtitle">최종 진단 결과</div>
+        <div class="result-main-emotion" id="main-emotion">분석 중...</div>
+    </div>
+</div>
+
+<script>
+    async function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const breedType = document.querySelector('input[name="breed_type"]:checked').value;
+        const statusText = document.getElementById('status-text');
+        const resultCard = document.getElementById('result-card');
+        const mainEmotion = document.getElementById('main-emotion');
+
+        statusText.innerText = `[${file.name}] 음성 전처리 및 AI 분석 중...`;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('breed_type', breedType);
+
+        try {
+            const response = await fetch('/api/analyze', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.detail || '서버 응답 오류');
+            }
+
+            const data = await response.json();
+
+            statusText.innerText = "✅ 진단 완료";
+            resultCard.style.display = "block";
+            
+            mainEmotion.innerText = data.top_emotion;
+
+        } catch (error) {
+            console.error(error);
+            statusText.innerText = `❌ 오류: ${error.message}`;
+        }
+    }
+</script>
+
+</body>
+</html>
